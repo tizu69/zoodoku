@@ -115,7 +115,7 @@
 		{lives}
 		max={DAILY_SIZE}
 		title="Daily · {!startedAt ? 'start playing!' : formatDailyTime(elapsed)}"
-		animal={getAnimal(8)}
+		animal={getAnimal(todaySeed)}
 		onerror={loseLife}
 		oninteract={() => {
 			if (!startedAt) startedAt = Date.now();

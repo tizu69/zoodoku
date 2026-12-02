@@ -19,7 +19,6 @@ const easterEggs: Record<number, string> = {
 	18: celebration
 };
 for (const path in eggs) easterEggs[parseInt(path.match(/egg_(\d+)/)![1])] = eggs[path];
-for (let i = 100; i < 10_0000; i += 100) easterEggs[i] = celebration;
 const dailyImages: Record<string, string> = {};
 for (const path in daily) {
 	const match = path.match(/daily_(\d+)_(\d+)/);
@@ -31,7 +30,7 @@ export function getAnimal(n: number) {
 	const day = new Date().getDate();
 	const month = new Date().getMonth() + 1;
 	if (dailyImages[`${day}_${month}`]) return dailyImages[`${day}_${month}`];
-
+	if (n % 100 === 0) return celebration;
 	if (easterEggs[n]) return easterEggs[n];
 	return images[n % images.length];
 }

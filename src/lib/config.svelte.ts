@@ -39,6 +39,20 @@ const saveSchema = v.union([
 		v.pipe(v.number(), v.gtValue(0)), // level
 		dailyResultSchema, // daily
 		v.pipe(v.number(), v.minValue(8), v.maxValue(12)) // maxsize
+	]),
+	v.tuple([
+		v.pipe(v.number(), v.literal(3)), // zoodoku
+		v.boolean(), // vibrate
+		v.boolean(), // audio
+		v.boolean(), // barebones
+		v.boolean(), // colorBlind
+		v.boolean(), // animations
+		themeSchema, // theme
+		v.pipe(v.number(), v.minValue(1), v.maxValue(1e8)), // seed
+		v.pipe(v.number(), v.gtValue(0)), // level
+		dailyResultSchema, // daily
+		v.pipe(v.number(), v.minValue(8), v.maxValue(12)), // maxsize
+		v.boolean() // timeDaily
 	])
 ]);
 
@@ -52,6 +66,7 @@ export const theme = new PersistedState<Theme>('zoodoku-theme', 'light');
 export const seed = new PersistedState('zoodoku-seed', Math.floor(Math.random() * 1e8));
 export const level = new PersistedState('zoodoku-level', 1);
 export const dailyResult = new PersistedState<DailyResult>('zoodoku-daily-results', null);
+export const timeDaily = new PersistedState('zoodoku-time-daily', true);
 
 function decodeSave(save: string) {
 	// JSON.parse might throw an error if the decoded string isn't valid JSON
@@ -83,7 +98,7 @@ export function importSave(save: string) {
 		dailyResult.current = decoded.daily ?? null;
 		return;
 	}
-	if (decoded[0] === 2) {
+	if (decoded[0] >= 2) {
 		vibrate.current = decoded[1];
 		audio.current = decoded[2];
 		barebones.current = decoded[3];
@@ -94,14 +109,15 @@ export function importSave(save: string) {
 		level.current = decoded[8];
 		dailyResult.current = decoded[9] ?? null;
 		maxsize.current = decoded[10];
-		return;
+		if (decoded[0] < 3) return;
+		timeDaily.current = decoded[11] ?? true;
 	}
 }
 
 export function exportSave(): string {
 	return btoa(
 		JSON.stringify([
-			2,
+			3,
 			vibrate.current,
 			audio.current,
 			barebones.current,
@@ -111,7 +127,8 @@ export function exportSave(): string {
 			seed.current,
 			level.current,
 			dailyResult.current ?? null,
-			maxsize.current
+			maxsize.current,
+			timeDaily.current
 		] satisfies v.InferInput<typeof saveSchema>)
 	);
 }
@@ -127,4 +144,5 @@ export function resetSave() {
 	seed.current = Math.floor(Math.random() * 100000000);
 	level.current = 1;
 	dailyResult.current = null;
+	timeDaily.current = true;
 }

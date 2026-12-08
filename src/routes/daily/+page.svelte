@@ -16,6 +16,7 @@
 	import LossOverlay from '#lib/game/LossOverlay.svelte';
 	import WinOverlay from '../L[lvl=lvl]/WinOverlay.svelte';
 	import { playSound } from '#lib/audio.ts';
+	import { timeDaily } from '#lib/config.svelte.ts';
 
 	type Generation = { status: 'loading' | 'ready' | 'error'; board?: Board; message?: string };
 	const todaySeed = dailySeed();
@@ -69,7 +70,7 @@
 
 	const shareText = $derived(
 		completed?.result === 'win'
-			? `I did today's Zoodoku in ${formatDailyTime(completed.seconds)}, winning ${completed.streak} day${
+			? `I did today's Zoodoku ${timeDaily.current ? 'in ' + formatDailyTime(completed.seconds) : 'successfully'}, winning ${completed.streak} day${
 					completed.streak === 1 ? '' : 's'
 				} in a row! ${page.url.origin}/daily`
 			: `I tried today's Zoodoku. Can you do better? ${page.url.origin}/daily`
@@ -85,7 +86,7 @@
 		</h1>
 		<p class="mt-3 text-xl">
 			{completed.result === 'win'
-				? `You did today's Zoodoku in ${formatDailyTime(completed.seconds)}!`
+				? `You did today's Zoodoku${timeDaily.current ? ' in ' + formatDailyTime(completed.seconds) : ''}!`
 				: "Better luck with tomorrow's Zoodoku!"}
 		</p>
 		<p class="mt-4 font-bold">{completed.streak} day win streak</p>
@@ -114,7 +115,9 @@
 		board={generation.board}
 		{lives}
 		max={DAILY_SIZE}
-		title="Daily · {!startedAt ? 'start playing!' : formatDailyTime(elapsed)}"
+		title="Daily{timeDaily.current
+			? ' · ' + (!startedAt ? 'start playing!' : formatDailyTime(elapsed))
+			: ''}"
 		animal={getAnimal(todaySeed)}
 		onerror={loseLife}
 		oninteract={() => {
